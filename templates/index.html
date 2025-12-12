@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Area Monitoring System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #ffffff;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 2px solid #0f3460;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 28px;
+            color: #00d4ff;
+        }
+        .header .time {
+            color: #b8b8b8;
+            font-size: 14px;
+        }
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 20px;
+        }
+        .video-panel {
+            background: #16213e;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #0f3460;
+        }
+        .video-header {
+            background: #0f3460;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .video-header h2 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .fps-display {
+            color: #00ff88;
+            font-weight: bold;
+        }
+        .video-container {
+            position: relative;
+            background: #000;
+            min-height: 480px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .video-container img {
+            max-width: 100%;
+            height: auto;
+            cursor: crosshair;
+        }
+        .video-placeholder {
+            color: #666;
+            font-size: 16px;
+        }
+        .control-panel {
+            background: #16213e;
+            border-radius: 12px;
+            border: 2px solid #0f3460;
+            overflow: hidden;
+        }
+        .panel-header {
+            background: #0f3460;
+            padding: 12px 20px;
+        }
+        .panel-header h2 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .panel-content {
+            padding: 20px;
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: #00d4ff;
+            color: #000;
+        }
+        .btn-primary:hover {
+            background: #00a8cc;
+        }
+        .btn-danger {
+            background: #ff4757;
+            color: #fff;
+        }
+        .btn-danger:hover {
+            background: #ff3344;
+        }
+        .btn-secondary {
+            background: #4a4a6a;
+            color: #fff;
+        }
+        .btn-secondary:hover {
+            background: #5a5a7a;
+        }
+        .btn-warning {
+            background: #ff9f43;
+            color: #000;
+        }
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 20px 0 10px 0;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #0f3460;
+        }
+        .stats-box {
+            background: #1a1a2e;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+        }
+        .stat-label {
+            color: #b8b8b8;
+        }
+        .stat-value {
+            font-weight: bold;
+            color: #00ff88;
+        }
+        .stat-value.alert {
+            color: #ff4757;
+        }
+        .alert-box {
+            background: #1a1a2e;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .alert-status {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .alert-status.safe {
+            color: #00ff88;
+        }
+        .alert-status.danger {
+            color: #ff4757;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .alert-box.danger {
+            background: #3d1515;
+        }
+        .slider-container {
+            margin: 15px 0;
+        }
+        .slider-container label {
+            display: block;
+            margin-bottom: 8px;
+            color: #b8b8b8;
+            font-size: 13px;
+        }
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #0f3460;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #00d4ff;
+            cursor: pointer;
+        }
+        .slider-value {
+            text-align: right;
+            color: #00d4ff;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+        }
+        .checkbox-container input {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+        }
+        .status-bar {
+            background: #0f3460;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .status-text {
+            color: #b8b8b8;
+        }
+        .model-status {
+            color: #00ff88;
+        }
+        .edit-zone-info {
+            background: #ff9f43;
+            color: #000;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Area Monitoring System</h1>
+            <div class="time" id="currentTime"></div>
+        </div>
+        
+        <div class="main-content">
+            <div class="video-panel">
+                <div class="video-header">
+                    <h2>📹 Live Camera Feed</h2>
+                    <span class="fps-display" id="fpsDisplay">FPS: 0.0</span>
+                </div>
+                <div class="video-container" id="videoContainer">
+                    <span class="video-placeholder" id="placeholder">Click 'Start Monitoring' to begin</span>
+                    <img id="videoFeed" style="display: none;" onclick="handleVideoClick(event)">
+                </div>
+            </div>
+            
+            <div class="control-panel">
+                <div class="panel-header">
+                    <h2>⚙️ Control Panel</h2>
+                </div>
+                <div class="panel-content">
+                    <button class="btn btn-primary" id="startBtn" onclick="toggleMonitoring()">
+                        ▶ Start Monitoring
+                    </button>
+                    <button class="btn btn-secondary" onclick="toggleZone()">
+                        👁 Toggle Zone
+                    </button>
+                    <button class="btn btn-secondary" onclick="resetAlerts()">
+                        🔄 Reset Alerts
+                    </button>
+                    <button class="btn btn-secondary" onclick="takeScreenshot()">
+                        📸 Screenshot
+                    </button>
+                    <button class="btn btn-secondary" id="editZoneBtn" onclick="startZoneEdit()">
+                        ✏️ Edit Zone
+                    </button>
+                    
+                    <div class="edit-zone-info" id="editZoneInfo">
+                        Click 4 corners on video to define zone
+                    </div>
+
+                    <div class="section-title">📊 Statistics</div>
+                    <div class="stats-box">
+                        <div class="stat-row">
+                            <span class="stat-label">👥 People Detected:</span>
+                            <span class="stat-value" id="personCount">0</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">📈 Total Alerts:</span>
+                            <span class="stat-value" id="totalAlerts">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="section-title">🚨 Alert Status</div>
+                    <div class="alert-box" id="alertBox">
+                        <div class="alert-status safe" id="alertStatus">✅ No Alert</div>
+                    </div>
+                    
+                    <div class="section-title">⚡ Quick Settings</div>
+                    <div class="slider-container">
+                        <label>Confidence Threshold:</label>
+                        <input type="range" class="slider" id="confidenceSlider" 
+                               min="0.1" max="0.9" step="0.05" value="0.5"
+                               onchange="setConfidence(this.value)">
+                        <div class="slider-value" id="confidenceValue">0.50</div>
+                    </div>
+                    
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="soundEnabled" checked>
+                        <label for="soundEnabled">🔊 Sound Alerts</label>
+                    </div>
+                    
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="autoScreenshot" checked onchange="toggleAutoScreenshot()">
+                        <label for="autoScreenshot">📷 Auto Screenshot (5s)</label>
+                    </div>
+                    
+                    <div class="stat-row" style="margin-top: 10px;">
+                        <span class="stat-label">📁 Auto Captures:</span>
+                        <span class="stat-value" id="screenshotCount">0</span>
+                    </div>
+                    
+                    <div class="section-title">☁️ Cloud Storage</div>
+                    <div class="stats-box">
+                        <div class="stat-row">
+                            <span class="stat-label">Supabase:</span>
+                            <span class="stat-value" id="supabaseStatus">Checking...</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">☁️ Cloud Saves:</span>
+                            <span class="stat-value" id="cloudSaves">0</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">📅 Today:</span>
+                            <span class="stat-value" id="todayDetections">0</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="viewHistory()">
+                        📜 View History
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- History Modal -->
+        <div id="historyModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:1000; overflow:auto;">
+            <div style="background:#16213e; margin:50px auto; padding:20px; border-radius:12px; max-width:900px; max-height:80vh; overflow:auto;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <h2 style="color:#00d4ff;">📜 Detection History</h2>
+                    <button onclick="closeHistory()" style="background:#ff4757; border:none; color:#fff; padding:10px 20px; border-radius:8px; cursor:pointer;">✕ Close</button>
+                </div>
+                <div id="historyContent" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:15px;">
+                    Loading...
+                </div>
+            </div>
+        </div>
+        
+        <div class="status-bar">
+            <span class="status-text" id="statusText">⏸ System Ready - Click Start to begin</span>
+            <span class="model-status">🤖 Model: YOLOv8n ✓</span>
+        </div>
+    </div>
+    
+    <script>
+        let isRunning = false;
+        let isEditingZone = false;
+        let lastAlertState = false;
+        let audioContext = null;
+        
+        // Initialize audio context on first user interaction
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+        
+        // Play alert sound using Web Audio API
+        function playAlertSound() {
+            if (!document.getElementById('soundEnabled').checked) return;
+            
+            initAudio();
+            if (!audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Create alarm-like sound pattern
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.1);
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.2);
+            oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.3);
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.4);
+            
+            oscillator.type = 'square';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+        
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString() + ' | ' + now.toLocaleDateString();
+            document.getElementById('currentTime').textContent = '🕐 ' + timeStr;
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+        
+        function updateStatus() {
+            fetch('/api/status')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('personCount').textContent = data.person_count;
+                    document.getElementById('totalAlerts').textContent = data.total_detections;
+                    document.getElementById('fpsDisplay').textContent = 'FPS: ' + data.fps;
+                    
+                    const alertBox = document.getElementById('alertBox');
+                    const alertStatus = document.getElementById('alertStatus');
+                    if (data.alert_active) {
+                        alertBox.classList.add('danger');
+                        alertStatus.className = 'alert-status danger';
+                        alertStatus.textContent = '🚨 ALERT!';
+                        
+                        // Play sound when alert becomes active (not already active)
+                        if (!lastAlertState && data.alert_active) {
+                            playAlertSound();
+                        }
+                    } else {
+                        alertBox.classList.remove('danger');
+                        alertStatus.className = 'alert-status safe';
+                        alertStatus.textContent = '✅ No Alert';
+                    }
+                    lastAlertState = data.alert_active;
+                    
+                    isEditingZone = data.is_editing_zone;
+                    const editInfo = document.getElementById('editZoneInfo');
+                    const editBtn = document.getElementById('editZoneBtn');
+                    if (isEditingZone) {
+                        editInfo.style.display = 'block';
+                        editInfo.textContent = `Click point ${data.zone_points_count + 1}/4 on video`;
+                        editBtn.className = 'btn btn-warning';
+                        editBtn.textContent = `✏️ ${data.zone_points_count}/4 points`;
+                    } else {
+                        editInfo.style.display = 'none';
+                        editBtn.className = 'btn btn-secondary';
+                        editBtn.textContent = '✏️ Edit Zone';
+                    }
+                    
+                    // Update screenshot count
+                    document.getElementById('screenshotCount').textContent = data.screenshot_count || 0;
+                    document.getElementById('autoScreenshot').checked = data.auto_screenshot;
+                });
+        }
+        
+        function toggleMonitoring() {
+            const btn = document.getElementById('startBtn');
+            const video = document.getElementById('videoFeed');
+            const placeholder = document.getElementById('placeholder');
+            
+            btn.disabled = true;
+            btn.textContent = '⏳ Please wait...';
+            
+            // Initialize audio on user interaction
+            initAudio();
+            
+            if (!isRunning) {
+                fetch('/api/start', {method: 'POST'})
+                    .then(res => res.json())
+                    .then(data => {
+                        btn.disabled = false;
+                        if (data.success) {
+                            isRunning = true;
+                            btn.textContent = '⏹ Stop Monitoring';
+                            btn.className = 'btn btn-danger';
+                            video.src = '/video_feed?' + new Date().getTime();
+                            video.style.display = 'block';
+                            placeholder.style.display = 'none';
+                            document.getElementById('statusText').textContent = '🔴 Monitoring Active';
+                        } else {
+                            btn.textContent = '▶ Start Monitoring';
+                            btn.className = 'btn btn-primary';
+                            alert('Failed to start camera. Check if camera is connected and not in use.');
+                        }
+                    })
+                    .catch(err => {
+                        btn.disabled = false;
+                        btn.textContent = '▶ Start Monitoring';
+                        btn.className = 'btn btn-primary';
+                        alert('Error: ' + err.message);
+                    });
+            } else {
+                fetch('/api/stop', {method: 'POST'})
+                    .then(res => res.json())
+                    .then(data => {
+                        btn.disabled = false;
+                        isRunning = false;
+                        btn.textContent = '▶ Start Monitoring';
+                        btn.className = 'btn btn-primary';
+                        video.style.display = 'none';
+                        video.src = '';
+                        placeholder.style.display = 'block';
+                        document.getElementById('statusText').textContent = '⏸ Monitoring Stopped';
+                    })
+                    .catch(err => {
+                        btn.disabled = false;
+                        alert('Error: ' + err.message);
+                    });
+            }
+        }
+        
+        function toggleZone() {
+            fetch('/api/toggle_zone', {method: 'POST'});
+        }
+        
+        function toggleAutoScreenshot() {
+            fetch('/api/toggle_auto_screenshot', {method: 'POST'})
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('autoScreenshot').checked = data.auto_screenshot;
+                });
+        }
+        
+        function resetAlerts() {
+            fetch('/api/reset_alerts', {method: 'POST'})
+                .then(() => updateStatus());
+        }
+        
+        function takeScreenshot() {
+            fetch('/api/screenshot', {method: 'POST'})
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Screenshot saved: ' + data.filename);
+                    }
+                });
+        }
+        
+        function setConfidence(value) {
+            document.getElementById('confidenceValue').textContent = parseFloat(value).toFixed(2);
+            fetch('/api/set_confidence', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({confidence: value})
+            });
+        }
+        
+        function startZoneEdit() {
+            if (!isRunning) {
+                alert('Start monitoring first to edit the zone.');
+                return;
+            }
+            if (isEditingZone) {
+                fetch('/api/cancel_zone_edit', {method: 'POST'});
+            } else {
+                fetch('/api/start_zone_edit', {method: 'POST'});
+            }
+        }
+        
+        function handleVideoClick(event) {
+            if (!isEditingZone) return;
+            
+            const img = event.target;
+            const rect = img.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width;
+            const y = (event.clientY - rect.top) / rect.height;
+            
+            fetch('/api/add_zone_point', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({x: x, y: y})
+            }).then(res => res.json())
+              .then(data => {
+                  if (data.completed) {
+                      alert('Zone updated successfully!');
+                  }
+              });
+        }
+        
+        // Update status every 500ms
+        setInterval(updateStatus, 500);
+        
+        // Initialize confidence slider
+        document.getElementById('confidenceSlider').value = 0.5;
+        
+        // Check Supabase status
+        function checkSupabase() {
+            fetch('/api/supabase_status')
+                .then(res => res.json())
+                .then(data => {
+                    const statusEl = document.getElementById('supabaseStatus');
+                    if (data.connected) {
+                        statusEl.textContent = '✅ Connected';
+                        statusEl.style.color = '#00ff88';
+                        updateCloudStats();
+                    } else {
+                        statusEl.textContent = '❌ Not configured';
+                        statusEl.style.color = '#ff4757';
+                    }
+                });
+        }
+        
+        function updateCloudStats() {
+            fetch('/api/detection_stats')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('cloudSaves').textContent = data.total_detections;
+                        document.getElementById('todayDetections').textContent = data.today_detections;
+                    }
+                });
+        }
+        
+        function viewHistory() {
+            document.getElementById('historyModal').style.display = 'block';
+            document.getElementById('historyContent').innerHTML = 'Loading...';
+            
+            fetch('/api/detection_history')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.data.length > 0) {
+                        let html = '';
+                        data.data.forEach(item => {
+                            const date = new Date(item.timestamp).toLocaleString();
+                            html += `
+                                <div style="background:#1a1a2e; border-radius:8px; overflow:hidden;">
+                                    <img src="${item.image_url}" style="width:100%; height:150px; object-fit:cover;" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><text x=%2250%%22 y=%2250%%22 text-anchor=%22middle%22 fill=%22%23666%22>No Image</text></svg>'">
+                                    <div style="padding:10px;">
+                                        <div style="color:#00d4ff; font-weight:bold;">👥 ${item.person_count} Person(s)</div>
+                                        <div style="color:#b8b8b8; font-size:12px;">${date}</div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        document.getElementById('historyContent').innerHTML = html;
+                    } else {
+                        document.getElementById('historyContent').innerHTML = '<p style="color:#b8b8b8;">No detection history found. Make sure Supabase is configured.</p>';
+                    }
+                });
+        }
+        
+        function closeHistory() {
+            document.getElementById('historyModal').style.display = 'none';
+        }
+        
+        // Check Supabase on load
+        checkSupabase();
+        setInterval(updateCloudStats, 10000); // Update cloud stats every 10 seconds
+    </script>
+</body>
+</html>
